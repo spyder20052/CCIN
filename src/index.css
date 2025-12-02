@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #F26C22;
-  /* Safety Orange */
-  --color-secondary: #03142b;
-  /* Deep Blue */
-  --color-dark: #020d1c;
-  --color-light: #f8f9fa;
+    --color-primary: #F26C22;
+    /* Safety Orange */
+    --color-secondary: #03142b;
+    /* Deep Blue */
+    --color-dark: #020d1c;
+    --color-light: #f8f9fa;
 
-  --font-heading: 'Oswald', sans-serif;
-  --font-body: 'Roboto', sans-serif;
+    --font-heading: 'Oswald', sans-serif;
+    --font-body: 'Roboto', sans-serif;
 }
 
 body {
-  font-family: var(--font-body);
-  background-color: var(--color-light);
-  color: var(--color-secondary);
-  overflow-x: hidden;
+    font-family: var(--font-body);
+    background-color: var(--color-light);
+    color: var(--color-secondary);
+    overflow-x: hidden;
 }
 
 h1,
@@ -25,68 +25,68 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 /* Blueprint Grid Pattern */
 .bg-blueprint {
-  background-color: var(--color-secondary);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+    background-color: var(--color-secondary);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
 }
 
 .bg-blueprint-light {
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(rgba(3, 20, 43, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(3, 20, 43, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(rgba(3, 20, 43, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(3, 20, 43, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
+    width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-secondary);
+    background: var(--color-secondary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
-  border-radius: 0;
+    background: var(--color-primary);
+    border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d95a14;
+    background: #d95a14;
 }
 
 /* Text Selection */
 ::selection {
-  background: var(--color-primary);
-  color: white;
+    background: var(--color-primary);
+    color: white;
 }
 
 /* Animations */
 @keyframes slow-zoom {
-  0% {
-    transform: scale(1);
-  }
+    0% {
+        transform: scale(1);
+    }
 
-  100% {
-    transform: scale(1.1);
-  }
+    100% {
+        transform: scale(1.1);
+    }
 }
 
 .animate-slow-zoom {
-  animation: slow-zoom 20s linear infinite alternate;
+    animation: slow-zoom 20s linear infinite alternate;
 }
 
 /* Utilities */
 .clip-path-slant {
-  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+    clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
 }

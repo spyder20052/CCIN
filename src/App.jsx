@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Menu, X, Phone, Mail, MapPin, ChevronRight,
   HardHat, Ruler, Building2, CheckCircle2, ArrowRight,
-  Facebook, Linkedin, Instagram, ArrowUpRight
+  Facebook, Linkedin, Instagram, ArrowUpRight, Filter, Star, Quote
 } from 'lucide-react';
 
 // --- UI Components ---
@@ -46,11 +47,11 @@ const Button = ({ children, variant = 'primary', className = "", onClick, icon: 
 // --- Data ---
 
 const NAV_LINKS = [
-  { name: 'Accueil', key: 'home' },
-  { name: 'À propos', key: 'about' },
-  { name: 'Services', key: 'services' },
-  { name: 'Réalisations', key: 'projects' },
-  { name: 'Contact', key: 'contact' },
+  { name: 'Accueil', path: '/' },
+  { name: 'À propos', path: '/about' },
+  { name: 'Services', path: '/services' },
+  { name: 'Réalisations', path: '/projects' },
+  { name: 'Contact', path: '/contact' },
 ];
 
 const SERVICES = [
@@ -85,43 +86,101 @@ const PROJECTS = [
     title: "Résidence Les Palmiers",
     category: "Habitat",
     image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1200",
-    location: "Cotonou, Bénin"
+    location: "Cotonou, Bénin",
+    year: "2023",
+    budget: "450M FCFA",
+    duration: "12 mois",
+    description: "Complexe résidentiel haut standing de 24 appartements avec piscine et espaces verts."
   },
   {
     title: "Centre Commercial Horizon",
     category: "Commercial",
     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200",
-    location: "Abomey-Calavi, Bénin"
+    location: "Abomey-Calavi, Bénin",
+    year: "2023",
+    budget: "1.2B FCFA",
+    duration: "18 mois",
+    description: "Centre commercial moderne de 5000m² avec 50 boutiques et parking de 200 places."
   },
   {
     title: "Pont de la Rive",
     category: "Génie Civil",
     image: "https://images.unsplash.com/photo-1545558014-a1592867f213?auto=format&fit=crop&q=80&w=1200",
-    location: "Porto-Novo, Bénin"
+    location: "Porto-Novo, Bénin",
+    year: "2022",
+    budget: "800M FCFA",
+    duration: "24 mois",
+    description: "Pont routier de 350m reliant les deux rives de la lagune."
+  },
+  {
+    title: "Usine Textile BENATEX",
+    category: "Industriel",
+    image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?auto=format&fit=crop&q=80&w=1200",
+    location: "Cotonou, Bénin",
+    year: "2023",
+    budget: "2.5B FCFA",
+    duration: "20 mois",
+    description: "Complexe industriel avec hall de production de 8000m² et bureaux administratifs."
+  },
+  {
+    title: "Hôtel Royal Plaza",
+    category: "Hospitalité",
+    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=1200",
+    location: "Cotonou, Bénin",
+    year: "2022",
+    budget: "1.8B FCFA",
+    duration: "22 mois",
+    description: "Hôtel 5 étoiles de 120 chambres avec restaurant, spa et centre de conférence."
+  },
+  {
+    title: "École Primaire Le Savoir",
+    category: "Éducation",
+    image: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&q=80&w=1200",
+    location: "Parakou, Bénin",
+    year: "2023",
+    budget: "300M FCFA",
+    duration: "10 mois",
+    description: "Établissement scolaire moderne avec 18 salles de classe, bibliothèque et terrain de sport."
+  },
+  {
+    title: "Ministère de l'Économie",
+    category: "Institutionnel",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200",
+    location: "Cotonou, Bénin",
+    year: "2022",
+    budget: "3.2B FCFA",
+    duration: "30 mois",
+    description: "Immeuble administratif de 8 étages avec infrastructures modernes et sécurité renforcée."
+  },
+  {
+    title: "Villa Moderne Akpakpa",
+    category: "Habitat",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=1200",
+    location: "Cotonou, Bénin",
+    year: "2023",
+    budget: "85M FCFA",
+    duration: "8 mois",
+    description: "Villa contemporaine R+1 avec 5 chambres, piscine et système domotique."
+  },
+  {
+    title: "Station-Service Shell",
+    category: "Commercial",
+    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&q=80&w=1200",
+    location: "Calavi, Bénin",
+    year: "2023",
+    budget: "180M FCFA",
+    duration: "6 mois",
+    description: "Station-service complète avec boutique, lavage auto et système de gestion moderne."
   }
 ];
 
 // --- Main Component ---
 
 export default function CCINWebsite() {
-  const [activeTab, setActiveTab] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-
-  // Sync activeTab with URL hash
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.slice(1) || 'home';
-      setActiveTab(hash);
-    };
-
-    // Set initial tab from URL
-    handleHashChange();
-
-    // Listen for hash changes
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -129,20 +188,19 @@ export default function CCINWebsite() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navigateTo = (key) => {
-    window.location.hash = key;
-    setActiveTab(key);
+  // Close mobile menu and scroll on route change
+  useEffect(() => {
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [location.pathname]);
 
   // --- Header ---
   const Header = () => (
-    <header className={`fixed w-full z-50 transition-all duration-500 ${scrolled || activeTab !== 'home' ? 'bg-[#03142b]/95 backdrop-blur-md shadow-xl py-3' : 'bg-transparent py-6'}`}>
+    <header className={`fixed w-full z-50 transition-all duration-500 ${scrolled || location.pathname !== '/' ? 'bg-[#03142b]/95 backdrop-blur-md shadow-xl py-3' : 'bg-transparent py-6'}`}>
       <Container>
         <div className="flex justify-between items-center">
           {/* Logo */}
-          <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigateTo('home')}>
+          <Link to="/" className="flex items-center gap-4 cursor-pointer group">
             <div className="relative">
               <div className="flex font-black text-4xl tracking-tighter italic transform -skew-x-12">
                 <span className="text-white">JC</span>
@@ -163,24 +221,23 @@ export default function CCINWebsite() {
               <p className="text-white font-bold text-xs leading-tight uppercase tracking-widest">Construction &</p>
               <p className="text-gray-400 text-[10px] tracking-[0.2em] uppercase">Contrôle</p>
             </div>
-          </div>
+          </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center space-x-8">
             {NAV_LINKS.map((link) => (
-              <button
-                key={link.key}
-                onClick={() => navigateTo(link.key)}
-                className={`text-sm font-bold uppercase tracking-widest transition-all duration-300 hover:text-[#F26C22] relative group ${activeTab === link.key ? 'text-[#F26C22]' : 'text-white'
-                  }`}
+              <Link
+                key={link.path}
+                to={link.path}
+                className={`text-sm font-bold uppercase tracking-widest transition-all duration-300 hover:text-[#F26C22] relative group ${location.pathname === link.path ? 'text-[#F26C22]' : 'text-white'}`}
               >
                 {link.name}
-                <span className={`absolute -bottom-2 left-0 w-0 h-0.5 bg-[#F26C22] transition-all duration-300 group-hover:w-full ${activeTab === link.key ? 'w-full' : ''}`}></span>
-              </button>
+                <span className={`absolute -bottom-2 left-0 w-0 h-0.5 bg-[#F26C22] transition-all duration-300 group-hover:w-full ${location.pathname === link.path ? 'w-full' : ''}`}></span>
+              </Link>
             ))}
-            <Button variant="primary" onClick={() => navigateTo('contact')} className="ml-6 !py-2 !px-6">
+            <Link to="/contact" className="inline-flex items-center justify-center px-6 py-2 text-sm font-bold uppercase tracking-widest bg-[#F26C22] text-white hover:bg-[#d95a14] transition-all transform hover:-translate-y-1 clip-path-slant">
               Devis Gratuit
-            </Button>
+            </Link>
           </nav>
 
           {/* Mobile Menu Toggle */}
@@ -194,17 +251,17 @@ export default function CCINWebsite() {
       <div className={`fixed inset-0 bg-[#03142b] z-40 transform transition-transform duration-500 lg:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex flex-col items-center justify-center h-full space-y-8">
           {NAV_LINKS.map((link) => (
-            <button
-              key={link.key}
-              onClick={() => navigateTo(link.key)}
+            <Link
+              key={link.path}
+              to={link.path}
               className="text-3xl font-black text-white uppercase tracking-tighter hover:text-[#F26C22] transition-colors"
             >
               {link.name}
-            </button>
+            </Link>
           ))}
-          <Button variant="primary" onClick={() => navigateTo('contact')} className="mt-8">
+          <Link to="/contact" className="inline-flex items-center justify-center px-8 py-4 text-sm font-bold uppercase tracking-widest bg-[#F26C22] text-white hover:bg-[#d95a14] transition-all mt-8 clip-path-slant">
             Demander un devis
-          </Button>
+          </Link>
         </div>
       </div>
     </header>
@@ -215,7 +272,7 @@ export default function CCINWebsite() {
   const HomePage = () => (
     <>
       {/* Hero Section */}
-      <div id="home" className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
+      <div className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&q=80&w=2000"
@@ -240,10 +297,10 @@ export default function CCINWebsite() {
               CCIN transforme vos visions en infrastructures durables. Une expertise technique de pointe pour des projets qui défient le temps.
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center md:justify-start">
-              <Button variant="primary" onClick={() => navigateTo('projects')} icon={ArrowRight}>
+              <Button variant="primary" onClick={() => navigate('/projects')} icon={ArrowRight}>
                 Nos Réalisations
               </Button>
-              <Button variant="outlineWhite" onClick={() => navigateTo('contact')}>
+              <Button variant="outlineWhite" onClick={() => navigate('/contact')}>
                 Nous Contacter
               </Button>
             </div>
@@ -278,81 +335,62 @@ export default function CCINWebsite() {
         </Container>
       </div>
 
-      {/* Why Choose Us */}
+      {/* About Preview */}
       <Section>
         <Container>
-          <div className="text-center mb-16">
-            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Pourquoi Choisir CCIN</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-[#03142b] uppercase">Notre Engagement Excellence</h3>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                icon: CheckCircle2,
-                title: "Normes Internationales",
-                desc: "Respect strict des standards ISO 9001 et des normes de construction en vigueur."
-              },
-              {
-                icon: HardHat,
-                title: "Équipe Qualifiée",
-                desc: "Ingénieurs certifiés et ouvriers spécialisés avec plus de 15 ans d'expérience."
-              },
-              {
-                icon: Ruler,
-                title: "Technologie Avancée",
-                desc: "Équipements modernes et techniques de pointe pour une précision optimale."
-              },
-              {
-                icon: Building2,
-                title: "Projets Complexes",
-                desc: "Expertise dans les infrastructures de grande envergure et projets techniques."
-              },
-              {
-                icon: CheckCircle2,
-                title: "Respect des Délais",
-                desc: "Planning rigoureux et gestion proactive garantissant la livraison à temps."
-              },
-              {
-                icon: HardHat,
-                title: "Sécurité Maximale",
-                desc: "Protocoles QHSE stricts pour la protection de tous les intervenants."
-              }
-            ].map((item, i) => (
-              <div key={i} className="group relative bg-white p-8 border-l-4 border-transparent hover:border-[#F26C22] hover:shadow-xl transition-all duration-300">
-                <div className="w-16 h-16 bg-[#03142b] flex items-center justify-center mb-6 group-hover:bg-[#F26C22] transition-colors">
-                  <item.icon className="text-white" size={28} />
-                </div>
-                <h4 className="text-xl font-bold text-[#03142b] mb-3 uppercase">{item.title}</h4>
-                <p className="text-gray-600 leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="relative">
+              <div className="absolute -inset-4 border-2 border-[#F26C22] translate-x-4 translate-y-4"></div>
+              <img
+                src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&q=80&w=1000"
+                alt="About Us"
+                className="relative z-10 w-full grayscale hover:grayscale-0 transition-all duration-500 shadow-2xl"
+              />
+            </div>
+            <div>
+              <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Qui sommes-nous ?</h2>
+              <h3 className="text-4xl font-black text-[#03142b] uppercase mb-6">L'Expertise au service de vos ambitions</h3>
+              <p className="text-gray-600 leading-relaxed mb-6">
+                CCIN est bien plus qu'une entreprise de construction. Nous sommes des partenaires engagés dans la réussite de vos projets. Avec une équipe multidisciplinaire et une maîtrise parfaite des normes internationales, nous garantissons des ouvrages pérennes et sécurisés.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {["Certification ISO 9001:2015", "Équipes formées en continu", "Respect des délais contractuels"].map((item, i) => (
+                  <li key={i} className="flex items-center gap-3 font-bold text-[#03142b]">
+                    <CheckCircle2 className="text-[#F26C22]" size={20} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <Button variant="outline" onClick={() => navigate('/about')}>
+                Découvrir notre histoire
+              </Button>
+            </div>
           </div>
         </Container>
       </Section>
 
       {/* Services Preview */}
-      <Section id="services-preview" dark>
+      <Section dark>
         <Container>
           <div className="flex flex-col md:flex-row justify-between items-end mb-16">
             <div>
               <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Nos Expertises</h2>
               <h3 className="text-4xl md:text-5xl font-black text-white uppercase">Ce que nous faisons</h3>
             </div>
-            <Button variant="outlineWhite" onClick={() => navigateTo('services')} className="mt-6 md:mt-0">
-              Voir tous les services
+            <Button variant="outlineWhite" onClick={() => navigate('/services')} className="mt-6 md:mt-0">
+              Tout voir
             </Button>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {SERVICES.map((service, idx) => (
-              <div key={idx} className="group relative h-96 bg-gray-100 overflow-hidden cursor-pointer" onClick={() => navigateTo('services')}>
+              <div key={idx} className="group relative h-96 bg-gray-800 overflow-hidden cursor-pointer border border-white/10 hover:border-[#F26C22]" onClick={() => navigate('/services')}>
                 <img
                   src={service.image}
                   alt={service.title}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-50 group-hover:opacity-100"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#03142b] via-[#03142b]/80 to-transparent opacity-90 group-hover:opacity-70 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#03142b] via-[#03142b]/50 to-transparent"></div>
 
                 <div className="absolute bottom-0 left-0 p-8 w-full transform transition-transform duration-500 translate-y-4 group-hover:translate-y-0">
                   <div className="w-12 h-12 bg-[#F26C22] flex items-center justify-center mb-4 text-white">
@@ -370,113 +408,74 @@ export default function CCINWebsite() {
         </Container>
       </Section>
 
-      {/* Process Section */}
+      {/* Featured Projects */}
       <Section>
         <Container>
           <div className="text-center mb-16">
-            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Notre Méthodologie</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-[#03142b] uppercase">Comment nous travaillons</h3>
+            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Réalisations Récentes</h2>
+            <h3 className="text-4xl font-black text-[#03142b] uppercase">Nos Signatures</h3>
           </div>
 
-          <div className="grid md:grid-cols-4 gap-8">
-            {[
-              { step: "01", title: "Analyse", desc: "Étude approfondie de vos besoins et contraintes techniques" },
-              { step: "02", title: "Conception", desc: "Plans détaillés et modélisation 3D de votre projet" },
-              { step: "03", title: "Réalisation", desc: "Exécution avec contrôle qualité à chaque étape" },
-              { step: "04", title: "Livraison", desc: "Réception des travaux et garantie décennale" }
-            ].map((item, i) => (
-              <div key={i} className="relative text-center group">
-                <div className="text-8xl font-black text-[#F26C22] opacity-10 mb-4 group-hover:opacity-20 transition-opacity">{item.step}</div>
-                <div className="relative -mt-16 mb-6">
-                  <div className="w-20 h-20 bg-[#03142b] mx-auto flex items-center justify-center text-white text-3xl font-black border-4 border-white shadow-lg group-hover:bg-[#F26C22] transition-colors">
-                    {item.step}
-                  </div>
-                </div>
-                <h4 className="text-2xl font-black text-[#03142b] mb-3 uppercase">{item.title}</h4>
-                <p className="text-gray-600">{item.desc}</p>
-                {i < 3 && (
-                  <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-[#F26C22]"></div>
-                )}
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {/* Latest Projects */}
-      <Section dark>
-        <Container>
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16">
-            <div>
-              <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Portfolio</h2>
-              <h3 className="text-4xl md:text-5xl font-black text-white uppercase">Projets Récents</h3>
-            </div>
-            <Button variant="outlineWhite" onClick={() => navigateTo('projects')} className="mt-6 md:mt-0">
-              Voir toutes les réalisations
-            </Button>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {PROJECTS.map((project, idx) => (
-              <div key={idx} className="group relative overflow-hidden bg-white cursor-pointer" onClick={() => navigateTo('projects')}>
-                <div className="aspect-[4/3] overflow-hidden">
+          <div className="grid md:grid-cols-3 gap-8">
+            {PROJECTS.slice(0, 3).map((project, idx) => (
+              <div key={idx} className="group cursor-pointer" onClick={() => navigate('/projects')}>
+                <div className="relative overflow-hidden mb-6 aspect-[4/3]">
                   <img
                     src={project.image}
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                </div>
-                <div className="p-6 bg-white">
-                  <div className="text-[#F26C22] text-xs font-bold uppercase tracking-widest mb-2">{project.category}</div>
-                  <h4 className="text-xl font-black text-[#03142b] uppercase mb-2 group-hover:text-[#F26C22] transition-colors">{project.title}</h4>
-                  <div className="flex items-center text-gray-500 text-sm mb-4">
-                    <MapPin size={14} className="mr-1" /> {project.location}
+                  <div className="absolute top-4 left-4 bg-[#03142b] text-white px-3 py-1 text-xs font-bold uppercase">
+                    {project.category}
                   </div>
-                  <div className="w-12 h-1 bg-[#F26C22] group-hover:w-full transition-all duration-500"></div>
+                </div>
+                <h4 className="text-2xl font-bold text-[#03142b] uppercase mb-2 group-hover:text-[#F26C22] transition-colors">{project.title}</h4>
+                <p className="text-gray-500 mb-4 line-clamp-2">{project.description}</p>
+                <div className="flex items-center text-[#F26C22] font-bold uppercase text-sm tracking-widest group-hover:translate-x-2 transition-transform">
+                  Voir le projet <ArrowRight size={16} className="ml-2" />
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <Button variant="primary" onClick={() => navigate('/projects')}>
+              Voir tous les projets
+            </Button>
           </div>
         </Container>
       </Section>
 
       {/* Testimonials */}
-      <Section>
+      <Section className="bg-gray-50">
         <Container>
           <div className="text-center mb-16">
             <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Témoignages</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-[#03142b] uppercase">Ce que disent nos clients</h3>
+            <h3 className="text-4xl font-black text-[#03142b] uppercase">La parole à nos clients</h3>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              {
-                name: "Mohamed KANTE",
-                role: "Directeur, Société Immobilière",
-                text: "CCIN a réalisé notre complexe résidentiel avec un professionnalisme exemplaire. Respect des délais et qualité irréprochable."
-              },
-              {
-                name: "Fatou DIOP",
-                role: "Chef de Projet, Ministère des Infrastructures",
-                text: "Une équipe technique de haut niveau. Leur expertise nous a permis de mener à bien un projet d'envergure nationale."
-              },
-              {
-                name: "Jean-Pierre MENSAH",
-                role: "PDG, Groupe Industriel",
-                text: "Nos installations industrielles ont été construites dans les normes les plus strictes. Je recommande vivement CCIN."
-              }
-            ].map((testimonial, i) => (
-              <div key={i} className="bg-white p-8 shadow-lg border-t-4 border-[#F26C22] relative">
-                <div className="text-6xl text-[#F26C22] opacity-20 font-serif absolute top-4 right-6">"</div>
-                <p className="text-gray-700 mb-6 leading-relaxed relative z-10 italic">"{testimonial.text}"</p>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 bg-[#03142b] rounded-full flex items-center justify-center text-white font-bold mr-4">
-                    {testimonial.name.charAt(0)}
+              { name: "Marc DOSSOU", role: "DG, Immobilier Plus", text: "Une rigueur exemplaire. CCIN a su livrer notre complexe résidentiel avec 2 semaines d'avance.", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200" },
+              { name: "Aline KOUASSI", role: "Directrice, École Le Savoir", text: "La sécurité et la qualité des finitions sont impressionnantes. Nos élèves étudient dans un cadre idéal.", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=200" },
+              { name: "Paul AKINDES", role: "Promoteur Industriel", text: "Leur expertise technique nous a permis d'optimiser les coûts de structure sans compromettre la qualité.", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200" }
+            ].map((testi, i) => (
+              <div key={i} className="bg-white p-8 shadow-lg relative mt-8">
+                <div className="absolute -top-8 left-8 w-16 h-16 rounded-full overflow-hidden border-4 border-white shadow-md">
+                  <img src={testi.img} alt={testi.name} className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute top-8 right-8 text-[#F26C22]/20">
+                  <Quote size={40} />
+                </div>
+                <div className="mt-8 mb-6">
+                  <div className="flex text-[#F26C22] mb-4">
+                    {[...Array(5)].map((_, j) => <Star key={j} size={16} fill="currentColor" />)}
                   </div>
-                  <div>
-                    <h5 className="font-bold text-[#03142b]">{testimonial.name}</h5>
-                    <p className="text-sm text-gray-500">{testimonial.role}</p>
-                  </div>
+                  <p className="text-gray-600 italic leading-relaxed">"{testi.text}"</p>
+                </div>
+                <div>
+                  <div className="font-bold text-[#03142b] uppercase">{testi.name}</div>
+                  <div className="text-xs text-[#F26C22] font-bold tracking-widest">{testi.role}</div>
                 </div>
               </div>
             ))}
@@ -484,23 +483,31 @@ export default function CCINWebsite() {
         </Container>
       </Section>
 
-      {/* Partners & Certifications */}
-      <Section className="bg-gray-50">
+      {/* Partners */}
+      <Section dark className="!py-16 border-t border-white/10">
         <Container>
-          <div className="text-center mb-16">
-            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Partenaires & Certifications</h2>
-            <h3 className="text-4xl md:text-5xl font-black text-[#03142b] uppercase">Ils nous font confiance</h3>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
-            {["ISO 9001:2015", "QHSE", "BTP Agrément", "Ministère", "Banque Mondiale", "UN Habitat"].map((partner, i) => (
-              <div key={i} className="bg-white p-6 flex items-center justify-center border border-gray-200 hover:border-[#F26C22] hover:shadow-lg transition-all group">
-                <div className="text-center">
-                  <Building2 className="mx-auto mb-2 text-gray-400 group-hover:text-[#F26C22] transition-colors" size={32} />
-                  <p className="text-xs font-bold text-gray-600 group-hover:text-[#03142b] transition-colors">{partner}</p>
-                </div>
+          <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+            {/* Placeholder Logos */}
+            {["Banque Mondiale", "BOAD", "Ministère du Cadre de Vie", "Ordre des Architectes"].map((partner, i) => (
+              <div key={i} className="text-xl md:text-2xl font-black text-white uppercase tracking-tighter hover:text-[#F26C22] transition-colors cursor-default">
+                {partner}
               </div>
             ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* CTA */}
+      <Section className="bg-[#F26C22] text-white">
+        <Container>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-black uppercase mb-2">Un projet en tête ?</h2>
+              <p className="text-white/80 text-lg">Discutons de vos ambitions et construisons l'avenir ensemble.</p>
+            </div>
+            <Button variant="secondary" onClick={() => navigate('/contact')} className="whitespace-nowrap">
+              Demander un Devis
+            </Button>
           </div>
         </Container>
       </Section>
@@ -508,34 +515,118 @@ export default function CCINWebsite() {
   );
 
   const AboutPage = () => (
-    <div id="about" className="pt-20">
-      <Section dark className="min-h-[50vh] flex items-center">
+    <div className="pt-20">
+      {/* Hero Section */}
+      <Section dark className="min-h-[60vh] flex items-center relative overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img
+            src="https://images.unsplash.com/photo-1541976544383-304bd136f355?auto=format&fit=crop&q=80&w=2000"
+            alt="About Hero"
+            className="w-full h-full object-cover opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#03142b] via-[#03142b]/90 to-transparent"></div>
+        </div>
+        <Container className="relative z-10">
+          <div className="max-w-3xl">
+            <h1 className="text-5xl md:text-7xl font-black mb-8 uppercase text-white">
+              L'Art de <span className="text-[#F26C22]">Bâtir</span> l'Avenir
+            </h1>
+            <p className="text-xl text-gray-300 leading-relaxed mb-8">
+              Depuis plus de 15 ans, CCIN redéfinit les standards de la construction au Bénin et dans la sous-région. Notre approche combine rigueur technique, innovation technologique et vision architecturale audacieuse.
+            </p>
+          </div>
+        </Container>
+      </Section>
+
+      {/* Our Story */}
+      <Section>
         <Container>
           <div className="grid md:grid-cols-2 gap-16 items-center">
-            <div>
-              <h1 className="text-5xl md:text-7xl font-black mb-8 uppercase">
-                L'Art de <span className="text-[#F26C22]">Bâtir</span>
-              </h1>
-              <p className="text-xl text-gray-300 leading-relaxed mb-8">
-                Depuis plus de 15 ans, CCIN redéfinit les standards de la construction au Bénin. Notre approche combine rigueur technique et vision architecturale.
-              </p>
-              <div className="grid grid-cols-2 gap-6">
-                {["Innovation", "Sécurité", "Durabilité", "Précision"].map((val, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="text-[#F26C22]" />
-                    <span className="font-bold uppercase tracking-wider">{val}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
             <div className="relative">
               <div className="absolute -inset-4 border-2 border-[#F26C22] translate-x-4 translate-y-4"></div>
               <img
                 src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=1000"
-                alt="About CCIN"
+                alt="History of CCIN"
                 className="relative z-10 w-full grayscale hover:grayscale-0 transition-all duration-500 shadow-2xl"
               />
             </div>
+            <div>
+              <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Notre Histoire</h2>
+              <h3 className="text-4xl font-black text-[#03142b] uppercase mb-6">Une Vision, Une Réalité</h3>
+              <div className="space-y-6 text-gray-600 leading-relaxed">
+                <p>
+                  Fondée en 2008 par une équipe d'ingénieurs passionnés, la Compagnie de Construction et d'Ingénierie du Bénin (CCIN) est née d'une ambition simple : offrir des infrastructures de classe mondiale en Afrique de l'Ouest.
+                </p>
+                <p>
+                  De nos débuts modestes sur des chantiers résidentiels à la réalisation de complexes industriels majeurs, nous avons toujours placé la qualité et la sécurité au cœur de nos actions. Aujourd'hui, CCIN est un acteur incontournable du BTP, reconnu pour son expertise technique et sa capacité à gérer des projets complexes.
+                </p>
+                <div className="flex items-center gap-4 pt-4">
+                  <div className="text-center">
+                    <div className="text-3xl font-black text-[#F26C22]">2008</div>
+                    <div className="text-xs uppercase font-bold">Fondation</div>
+                  </div>
+                  <div className="h-10 w-[1px] bg-gray-300"></div>
+                  <div className="text-center">
+                    <div className="text-3xl font-black text-[#F26C22]">150+</div>
+                    <div className="text-xs uppercase font-bold">Collaborateurs</div>
+                  </div>
+                  <div className="h-10 w-[1px] bg-gray-300"></div>
+                  <div className="text-center">
+                    <div className="text-3xl font-black text-[#F26C22]">6</div>
+                    <div className="text-xs uppercase font-bold">Pays</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </Section>
+
+      {/* Values */}
+      <Section dark>
+        <Container>
+          <div className="text-center mb-16">
+            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Nos Valeurs</h2>
+            <h3 className="text-4xl font-black text-white uppercase">Ce qui nous guide</h3>
+          </div>
+          <div className="grid md:grid-cols-4 gap-8">
+            {[
+              { title: "Excellence", desc: "Nous visons la perfection dans chaque détail, sans compromis sur la qualité.", icon: CheckCircle2 },
+              { title: "Innovation", desc: "Nous adoptons les dernières technologies pour des constructions durables et intelligentes.", icon: Ruler },
+              { title: "Sécurité", desc: "La sécurité de nos équipes et de nos ouvrages est notre priorité absolue.", icon: HardHat },
+              { title: "Intégrité", desc: "Transparence et honnêteté sont les fondements de nos relations clients.", icon: Building2 }
+            ].map((val, i) => (
+              <div key={i} className="bg-white/5 p-8 border border-white/10 hover:bg-[#F26C22] transition-colors group">
+                <val.icon size={40} className="text-[#F26C22] mb-6 group-hover:text-white transition-colors" />
+                <h4 className="text-xl font-bold text-white mb-4 uppercase">{val.title}</h4>
+                <p className="text-gray-400 group-hover:text-white/90 transition-colors">{val.desc}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* Team */}
+      <Section>
+        <Container>
+          <div className="text-center mb-16">
+            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Notre Équipe</h2>
+            <h3 className="text-4xl font-black text-[#03142b] uppercase">Les Experts CCIN</h3>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { name: "Jean-Marc KOFFI", role: "Directeur Général", img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400" },
+              { name: "Sarah ALAO", role: "Directrice Technique", img: "https://images.unsplash.com/photo-1573496359-136d475583dc?auto=format&fit=crop&q=80&w=400" },
+              { name: "David MENSAH", role: "Chef de Projets", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400" }
+            ].map((member, i) => (
+              <div key={i} className="group relative overflow-hidden">
+                <img src={member.img} alt={member.name} className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-500" />
+                <div className="absolute bottom-0 left-0 w-full bg-[#03142b]/90 p-6 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  <h4 className="text-xl font-bold text-white uppercase">{member.name}</h4>
+                  <p className="text-[#F26C22] text-sm font-bold tracking-widest">{member.role}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </Container>
       </Section>
@@ -544,14 +635,16 @@ export default function CCINWebsite() {
 
   const ServicesPage = () => (
     <div className="pt-20">
+      {/* Hero */}
       <div className="bg-[#03142b] py-24 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-blueprint opacity-10"></div>
         <Container>
           <h1 className="text-5xl font-black text-white uppercase mb-6">Nos Services</h1>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">Solutions intégrales pour infrastructures complexes.</p>
+          <p className="text-xl text-gray-400 max-w-2xl mx-auto">Solutions intégrales pour infrastructures complexes, de la conception à la réalisation.</p>
         </Container>
       </div>
 
+      {/* Services List */}
       <Section>
         <Container>
           <div className="space-y-24">
@@ -572,10 +665,18 @@ export default function CCINWebsite() {
                     </div>
                     <h2 className="text-3xl font-black text-[#03142b] uppercase">{service.title}</h2>
                   </div>
-                  <p className="text-lg text-gray-600 mb-8 leading-relaxed border-l-4 border-[#F26C22] pl-6">
+                  <p className="text-lg text-gray-600 mb-6 leading-relaxed border-l-4 border-[#F26C22] pl-6">
                     {service.description}
                   </p>
-                  <Button variant="outline" onClick={() => navigateTo('contact')}>
+                  <ul className="space-y-3 mb-8 text-gray-600">
+                    {["Étude de faisabilité complète", "Respect strict des normes internationales", "Suivi en temps réel du chantier", "Garantie décennale incluse"].map((item, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 bg-[#F26C22] rounded-full"></div>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button variant="outline" onClick={() => navigate('/contact')}>
                     Demander une étude
                   </Button>
                 </div>
@@ -584,327 +685,294 @@ export default function CCINWebsite() {
           </div>
         </Container>
       </Section>
-    </div>
-  );
 
-  const ProjectsPage = () => (
-    <div className="pt-20">
-      <div className="bg-[#03142b] py-24 text-center relative">
-        <div className="absolute inset-0 bg-blueprint opacity-10"></div>
+      {/* Methodology / Process */}
+      <Section dark>
         <Container>
-          <h1 className="text-5xl font-black text-white uppercase mb-6">Nos Réalisations</h1>
-          <p className="text-xl text-gray-400">Une galerie de nos projets les plus emblématiques.</p>
-        </Container>
-      </div>
+          <div className="text-center mb-16">
+            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">Notre Méthodologie</h2>
+            <h3 className="text-4xl font-black text-white uppercase">Comment nous travaillons</h3>
+          </div>
+          <div className="grid md:grid-cols-4 gap-8 relative">
+            {/* Connecting Line */}
+            <div className="hidden md:block absolute top-12 left-0 w-full h-0.5 bg-white/10 -z-0"></div>
 
-      <Section>
-        <Container>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {PROJECTS.map((project, idx) => (
-              <div key={idx} className="group relative overflow-hidden bg-[#03142b]">
-                <div className="aspect-[4/5] overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100"
-                  />
+            {[
+              { step: "01", title: "Analyse", desc: "Étude approfondie de vos besoins et contraintes techniques." },
+              { step: "02", title: "Conception", desc: "Élaboration de plans détaillés et solutions innovantes." },
+              { step: "03", title: "Exécution", desc: "Construction rigoureuse avec contrôle qualité permanent." },
+              { step: "04", title: "Livraison", desc: "Remise des clés et suivi post-livraison garanti." }
+            ].map((phase, i) => (
+              <div key={i} className="relative z-10 bg-[#03142b] p-6 border border-white/10 hover:border-[#F26C22] transition-colors group text-center">
+                <div className="w-24 h-24 mx-auto bg-[#020d1c] rounded-full flex items-center justify-center border-4 border-[#F26C22] mb-6 group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(242,108,34,0.3)]">
+                  <span className="text-3xl font-black text-white">{phase.step}</span>
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#03142b] via-transparent to-transparent opacity-90"></div>
-                <div className="absolute bottom-0 left-0 p-8 w-full">
-                  <div className="text-[#F26C22] text-xs font-bold uppercase tracking-widest mb-2">{project.category}</div>
-                  <h3 className="text-2xl font-black text-white uppercase mb-1">{project.title}</h3>
-                  <div className="flex items-center text-gray-400 text-sm mb-4">
-                    <MapPin size={14} className="mr-1" /> {project.location}
-                  </div>
-                  <div className="w-full h-[1px] bg-white/20 mb-4"></div>
-                  <button className="flex items-center text-white text-sm font-bold uppercase tracking-widest hover:text-[#F26C22] transition-colors">
-                    Voir le projet <ArrowUpRight size={16} className="ml-2" />
-                  </button>
-                </div>
+                <h4 className="text-xl font-bold text-white mb-4 uppercase">{phase.title}</h4>
+                <p className="text-gray-400">{phase.desc}</p>
               </div>
             ))}
           </div>
         </Container>
       </Section>
+
+      {/* CTA */}
+      <Section className="bg-[#F26C22] text-white">
+        <Container>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-black uppercase mb-2">Prêt à démarrer ?</h2>
+              <p className="text-white/80 text-lg">Nos experts sont à votre disposition pour une consultation gratuite.</p>
+            </div>
+            <Button variant="secondary" onClick={() => navigate('/contact')} className="whitespace-nowrap">
+              Contacter un Expert
+            </Button>
+          </div>
+        </Container>
+      </Section>
     </div>
   );
+
+  const ProjectsPage = () => {
+    const [selectedCategory, setSelectedCategory] = useState('Tous');
+    const categories = ['Tous', 'Habitat', 'Commercial', 'Industriel', 'Génie Civil', 'Hospitalité', 'Éducation', 'Institutionnel'];
+
+    const filteredProjects = selectedCategory === 'Tous'
+      ? PROJECTS
+      : PROJECTS.filter(p => p.category === selectedCategory);
+
+    return (
+      <div className="pt-20">
+        {/* Hero Banner */}
+        <div className="bg-[#03142b] py-24 relative overflow-hidden">
+          <div className="absolute inset-0 bg-blueprint opacity-10"></div>
+          <Container className="relative z-10">
+            <div className="max-w-3xl mx-auto text-center text-white">
+              <h1 className="text-5xl md:text-6xl font-black uppercase mb-6">Nos Réalisations</h1>
+              <p className="text-xl text-gray-400">Plus de 100 projets réalisés avec excellence à travers le Bénin et l'Afrique de l'Ouest</p>
+            </div>
+          </Container>
+        </div>
+
+        {/* Filter Section */}
+        <Section className="bg-gray-50 !py-12">
+          <Container>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <Filter className="text-[#F26C22]" size={20} />
+                <span className="font-bold text-[#03142b] uppercase">Filtrer par catégorie:</span>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-6 py-2 text-sm font-bold uppercase tracking-wider transition-all ${selectedCategory === cat
+                      ? 'bg-[#F26C22] text-white'
+                      : 'bg-white text-[#03142b] border-2 border-gray-200 hover:border-[#F26C22]'
+                      }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Container>
+        </Section>
+
+        {/* Projects Grid */}
+        <Section>
+          <Container>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredProjects.map((project, idx) => (
+                <div key={idx} className="group relative overflow-hidden bg-white shadow-lg hover:shadow-2xl transition-all">
+                  <div className="aspect-[4/3] overflow-hidden relative">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#03142b] via-transparent to-transparent opacity-60"></div>
+                    <div className="absolute top-4 right-4 bg-[#F26C22] text-white px-3 py-1 text-xs font-bold uppercase">
+                      {project.category}
+                    </div>
+                  </div>
+
+                  <div className="p-6">
+                    <h3 className="text-2xl font-black text-[#03142b] uppercase mb-3 group-hover:text-[#F26C22] transition-colors">
+                      {project.title}
+                    </h3>
+
+                    <p className="text-gray-600 mb-4 line-clamp-2">{project.description}</p>
+
+                    <div className="space-y-2 mb-4 text-sm">
+                      <div className="flex items-center text-gray-500">
+                        <MapPin size={14} className="mr-2 text-[#F26C22]" />
+                        {project.location}
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Année: <strong className="text-[#03142b]">{project.year}</strong></span>
+                        <span className="text-gray-600">Durée: <strong className="text-[#03142b]">{project.duration}</strong></span>
+                      </div>
+                      <div className="text-gray-600">Budget: <strong className="text-[#F26C22]">{project.budget}</strong></div>
+                    </div>
+
+                    <div className="border-t border-gray-200 pt-4">
+                      <button className="flex items-center text-[#03142b] font-bold uppercase text-sm hover:text-[#F26C22] transition-colors group">
+                        Voir le projet
+                        <ArrowUpRight size={16} className="ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {filteredProjects.length === 0 && (
+              <div className="text-center py-16">
+                <p className="text-xl text-gray-500">Aucun projet trouvé dans cette catégorie</p>
+              </div>
+            )}
+          </Container>
+        </Section>
+
+        {/* CTA Section */}
+        <Section dark>
+          <Container>
+            <div className="max-w-3xl mx-auto text-center">
+              <h2 className="text-4xl font-black text-white uppercase mb-6">
+                Votre projet sera notre prochaine <span className="text-[#F26C22]">Référence</span>
+              </h2>
+              <p className="text-xl text-gray-400 mb-10">
+                Confiez-nous votre projet et bénéficiez de notre expertise reconnue
+              </p>
+              <Link to="/contact" className="inline-flex items-center justify-center px-8 py-4 text-sm font-bold uppercase tracking-widest bg-[#F26C22] text-white hover:bg-[#d95a14] transition-all clip-path-slant">
+                Demander un Devis Gratuit
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
+            </div>
+          </Container>
+        </Section>
+      </div>
+    );
+  };
 
   const ContactPage = () => (
     <div className="pt-20">
-      {/* Hero Banner */}
-      <div className="bg-[#03142b] py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-blueprint opacity-10"></div>
-        <Container className="relative z-10">
-          <div className="max-w-3xl mx-auto text-center text-white">
-            <h1 className="text-5xl font-black uppercase mb-6">Contactez-nous</h1>
-            <p className="text-xl text-gray-400">Notre équipe est à votre disposition pour répondre à vos questions et étudier vos projets</p>
-          </div>
-        </Container>
-      </div>
-
-      {/* Contact Info Cards */}
-      <Section className="bg-white -mt-12">
+      {/* Hero / Intro */}
+      <Section className="bg-gray-50 pb-0">
         <Container>
-          <div className="grid md:grid-cols-3 gap-6 mb-16">
-            {[
-              {
-                icon: Phone,
-                title: "Téléphone",
-                info: ["+229 01 00 00 00", "+229 97 00 00 00"],
-                subtext: "Du lundi au vendredi, 8h - 18h"
-              },
-              {
-                icon: Mail,
-                title: "Email",
-                info: ["contact@ccin-benin.com", "devis@ccin-benin.com"],
-                subtext: "Réponse sous 24h"
-              },
-              {
-                icon: MapPin,
-                title: "Adresse",
-                info: ["Cotonou, Bénin", "Quartier Haie Vive, Rue 340"],
-                subtext: "Visites sur rendez-vous"
-              }
-            ].map((item, i) => (
-              <div key={i} className="bg-white p-8 shadow-xl border-t-4 border-[#F26C22] hover:shadow-2xl transition-all group">
-                <div className="w-16 h-16 bg-[#03142b] flex items-center justify-center mb-6 group-hover:bg-[#F26C22] transition-colors">
-                  <item.icon className="text-white" size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-[#03142b] uppercase mb-4">{item.title}</h3>
-                <div className="space-y-2 mb-4">
-                  {item.info.map((line, j) => (
-                    <p key={j} className="text-gray-700 font-medium">{line}</p>
-                  ))}
-                </div>
-                <p className="text-sm text-gray-500">{item.subtext}</p>
-              </div>
-            ))}
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h1 className="text-5xl font-black text-[#03142b] uppercase mb-6">Parlons de votre <span className="text-[#F26C22]">Projet</span></h1>
+            <p className="text-xl text-gray-600">
+              Nos équipes sont prêtes à relever vos défis. Contactez-nous pour une consultation technique ou un devis personnalisé.
+            </p>
           </div>
         </Container>
       </Section>
 
-      {/* Contact Form + Info */}
-      <Section className="bg-gray-50">
+      <Section className="bg-gray-50 pt-0">
         <Container>
-          <div className="grid lg:grid-cols-5 gap-12">
-            {/* Left Column - Info */}
-            <div className="lg:col-span-2">
-              <h2 className="text-3xl font-black text-[#03142b] uppercase mb-6">
-                Parlons de votre <span className="text-[#F26C22]">Projet</span>
-              </h2>
-              <p className="text-gray-600 mb-8 leading-relaxed">
-                Que vous soyez un particulier, une entreprise ou une institution publique,
-                notre équipe d'experts est prête à étudier votre demande et vous accompagner
-                dans la réalisation de vos infrastructures.
-              </p>
-
-              {/* Office Hours */}
-              <div className="bg-white p-6 shadow-md mb-8">
-                <h4 className="text-lg font-bold text-[#03142b] uppercase mb-4 flex items-center">
-                  <CheckCircle2 className="mr-2 text-[#F26C22]" size={20} />
-                  Horaires d'Ouverture
-                </h4>
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Lundi - Vendredi</span>
-                    <span className="font-bold text-[#03142b]">8h00 - 18h00</span>
+          <div className="grid lg:grid-cols-2 gap-16">
+            {/* Contact Info & Map */}
+            <div className="space-y-12">
+              <div className="space-y-6">
+                {[
+                  { icon: Phone, label: "Téléphone", val: "+229 01 00 00 00", sub: "Lun-Ven, 8h-18h" },
+                  { icon: Mail, label: "Email", val: "contact@ccin-benin.com", sub: "Réponse sous 24h" },
+                  { icon: MapPin, label: "Siège Social", val: "Cotonou, Bénin", sub: "Quartier Haie Vive" }
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-6 p-6 bg-white shadow-sm border-l-4 border-[#F26C22] hover:shadow-md transition-shadow">
+                    <div className="p-4 bg-[#03142b] text-white">
+                      <item.icon size={24} />
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-500 uppercase tracking-widest font-bold">{item.label}</div>
+                      <div className="text-xl font-bold text-[#03142b]">{item.val}</div>
+                      <div className="text-sm text-gray-400">{item.sub}</div>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Samedi</span>
-                    <span className="font-bold text-[#03142b]">9h00 - 14h00</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Dimanche</span>
-                    <span className="font-bold text-gray-400">Fermé</span>
-                  </div>
-                </div>
+                ))}
               </div>
 
-              {/* Quick Stats */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-[#03142b] p-4 text-center text-white">
-                  <div className="text-3xl font-black text-[#F26C22]">24h</div>
-                  <div className="text-xs uppercase tracking-wider">Temps de réponse</div>
-                </div>
-                <div className="bg-[#F26C22] p-4 text-center text-white">
-                  <div className="text-3xl font-black">100%</div>
-                  <div className="text-xs uppercase tracking-wider">Satisfaction</div>
+              {/* Map Placeholder */}
+              <div className="bg-gray-200 h-[300px] w-full relative group overflow-hidden border-2 border-white shadow-lg">
+                <img
+                  src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1000"
+                  alt="Map Location"
+                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-[#03142b]/20 group-hover:bg-transparent transition-colors">
+                  <Button variant="primary" icon={MapPin}>
+                    Voir sur Google Maps
+                  </Button>
                 </div>
               </div>
             </div>
 
-            {/* Right Column - Form */}
-            <div className="lg:col-span-3 bg-white p-10 shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#F26C22] opacity-10 transform rotate-45 translate-x-16 -translate-y-16"></div>
-
-              <h3 className="text-2xl font-bold text-[#03142b] uppercase mb-8 relative z-10">
-                Demande de Devis ou Information
-              </h3>
-
+            {/* Contact Form */}
+            <div className="bg-white p-10 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-20 h-20 bg-[#F26C22] transform rotate-45 translate-x-10 -translate-y-10"></div>
+              <h3 className="text-2xl font-black text-[#03142b] uppercase mb-8">Envoyez-nous un message</h3>
               <form className="space-y-6 relative z-10" onSubmit={(e) => e.preventDefault()}>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Nom *</label>
-                    <input
-                      type="text"
-                      required
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                      placeholder="Votre nom"
-                    />
+                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Nom</label>
+                    <input type="text" className="w-full bg-gray-50 border-b-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors" placeholder="Votre Nom" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Prénom *</label>
-                    <input
-                      type="text"
-                      required
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                      placeholder="Votre prénom"
-                    />
+                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Prénom</label>
+                    <input type="text" className="w-full bg-gray-50 border-b-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors" placeholder="Votre Prénom" />
                   </div>
                 </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Email *</label>
-                    <input
-                      type="email"
-                      required
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                      placeholder="email@exemple.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Téléphone</label>
-                    <input
-                      type="tel"
-                      className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                      placeholder="+229 XX XX XX XX"
-                    />
-                  </div>
-                </div>
-
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Type de Projet *</label>
-                  <select
-                    required
-                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                  >
-                    <option value="">Sélectionnez...</option>
-                    <option value="construction">Construction Neuve</option>
-                    <option value="controle">Contrôle & Expertise</option>
-                    <option value="maitrise">Maîtrise d'Œuvre</option>
-                    <option value="etudes">Études Techniques</option>
-                    <option value="autre">Autre</option>
+                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Email</label>
+                  <input type="email" className="w-full bg-gray-50 border-b-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors" placeholder="email@exemple.com" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Sujet</label>
+                  <select className="w-full bg-gray-50 border-b-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors">
+                    <option>Demande de Devis</option>
+                    <option>Renseignements</option>
+                    <option>Partenariat</option>
+                    <option>Recrutement</option>
                   </select>
                 </div>
-
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Budget Estimé</label>
-                  <select className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors">
-                    <option value="">Sélectionnez...</option>
-                    <option value="0-50">Moins de 50M FCFA</option>
-                    <option value="50-100">50M - 100M FCFA</option>
-                    <option value="100-500">100M - 500M FCFA</option>
-                    <option value="500+">Plus de 500M FCFA</option>
-                  </select>
+                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Message</label>
+                  <textarea rows="4" className="w-full bg-gray-50 border-b-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors" placeholder="Détaillez votre demande..."></textarea>
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-[#03142b]">Détails du Projet *</label>
-                  <textarea
-                    rows="5"
-                    required
-                    className="w-full bg-gray-50 border-2 border-gray-200 focus:border-[#F26C22] px-4 py-3 outline-none transition-colors"
-                    placeholder="Décrivez votre projet en détail..."
-                  ></textarea>
-                </div>
-
-                <div className="flex items-start">
-                  <input
-                    type="checkbox"
-                    id="consent"
-                    className="mt-1 mr-3"
-                  />
-                  <label htmlFor="consent" className="text-xs text-gray-600">
-                    J'accepte que mes données soient utilisées pour traiter ma demande de contact.
-                    <a href="#" className="text-[#F26C22] hover:underline"> Politique de confidentialité</a>
-                  </label>
-                </div>
-
-                <Button variant="primary" className="w-full !py-4">
-                  Envoyer la Demande
+                <Button variant="primary" className="w-full">
+                  Envoyer le Message
                 </Button>
-
-                <p className="text-xs text-center text-gray-500">
-                  * Champs obligatoires
-                </p>
               </form>
             </div>
           </div>
         </Container>
       </Section>
 
-      {/* Map Section */}
-      <div className="h-[500px] w-full relative bg-gray-300">
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#03142b]/80 backdrop-blur-sm">
-          <MapPin size={64} className="text-[#F26C22] mb-4" />
-          <h3 className="text-2xl font-bold text-white mb-2">Notre Localisation</h3>
-          <p className="text-gray-300 mb-4">Cotonou, Bénin - Quartier Haie Vive, Rue 340</p>
-          <Button variant="primary">
-            Voir sur Google Maps
-          </Button>
-        </div>
-      </div>
-
       {/* FAQ Section */}
-      <Section>
+      <Section dark>
         <Container>
-          <div className="max-w-3xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">FAQ</h2>
-              <h3 className="text-4xl font-black text-[#03142b] uppercase">Questions Fréquentes</h3>
-            </div>
-
-            <div className="space-y-4">
-              {[
-                {
-                  q: "Quels sont vos délais moyens de réalisation ?",
-                  a: "Les délais varient selon la complexité du projet. En général, comptez 6 à 12 mois pour une construction neuve résidentielle, et 12 à 24 mois pour les projets commerciaux ou industriels."
-                },
-                {
-                  q: "Proposez-vous des garanties sur vos travaux ?",
-                  a: "Oui, tous nos travaux sont couverts par une garantie décennale conforme aux normes en vigueur, ainsi qu'une garantie de bon fonctionnement de 2 ans."
-                },
-                {
-                  q: "Comment se déroule un projet de construction avec CCIN ?",
-                  a: "Notre méthodologie comprend 4 étapes : Analyse (étude de faisabilité), Conception (plans et devis), Réalisation (exécution avec suivi qualité), et Livraison (réception et garanties)."
-                },
-                {
-                  q: "Intervenez-vous en dehors de Cotonou ?",
-                  a: "Oui, nous intervenons sur tout le territoire béninois et dans les pays de la sous-région (Togo, Niger, Burkina Faso) pour les projets d'envergure."
-                },
-                {
-                  q: "Quelles certifications possédez-vous ?",
-                  a: "CCIN est certifiée ISO 9001:2015 pour la qualité, dispose de l'agrément BTP du Ministère, et respecte les normes QHSE (Qualité, Hygiène, Sécurité, Environnement)."
-                }
-              ].map((faq, i) => (
-                <div key={i} className="bg-white p-6 shadow-md border-l-4 border-[#F26C22]">
-                  <h4 className="font-bold text-[#03142b] mb-3 flex items-start">
-                    <ChevronRight className="text-[#F26C22] mr-2 flex-shrink-0 mt-1" size={20} />
-                    {faq.q}
-                  </h4>
-                  <p className="text-gray-600 leading-relaxed ml-7">{faq.a}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-12 bg-[#03142b] p-8 text-center text-white">
-              <h4 className="text-2xl font-bold mb-4">Vous avez d'autres questions ?</h4>
-              <p className="text-gray-400 mb-6">Notre équipe est là pour vous répondre</p>
-              <Button variant="primary" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                Contactez-nous
-              </Button>
-            </div>
+          <div className="text-center mb-16">
+            <h2 className="text-[#F26C22] font-bold tracking-widest uppercase mb-2">FAQ</h2>
+            <h3 className="text-4xl font-black text-white uppercase">Questions Fréquentes</h3>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {[
+              { q: "Intervenez-vous hors de Cotonou ?", a: "Oui, nous intervenons sur toute l'étendue du territoire béninois et dans la sous-région ouest-africaine." },
+              { q: "Proposez-vous des devis gratuits ?", a: "Absolument. Tous nos devis sont gratuits et détaillés, fournis sous 48h après visite ou étude du dossier." },
+              { q: "Quelles sont vos garanties ?", a: "Nous offrons une garantie décennale sur tous nos ouvrages de construction, ainsi qu'une garantie de parfait achèvement." },
+              { q: "Gérez-vous les démarches administratives ?", a: "Oui, nous pouvons vous accompagner dans l'obtention des permis de construire et autres autorisations nécessaires." }
+            ].map((item, i) => (
+              <div key={i} className="bg-white/5 p-6 border border-white/10 hover:border-[#F26C22] transition-colors">
+                <h4 className="text-lg font-bold text-white mb-3 flex items-start">
+                  <span className="text-[#F26C22] mr-2">Q.</span> {item.q}
+                </h4>
+                <p className="text-gray-400 text-sm leading-relaxed pl-6">
+                  {item.a}
+                </p>
+              </div>
+            ))}
           </div>
         </Container>
       </Section>
@@ -914,214 +982,82 @@ export default function CCINWebsite() {
   // --- Footer ---
 
   const Footer = () => (
-    <>
-      {/* Pre-Footer CTA */}
-      <div className="bg-gradient-to-r from-[#03142b] via-[#03142b] to-[#020d1c] text-white py-16 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-blueprint opacity-10"></div>
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#F26C22] opacity-10 blur-3xl rounded-full"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#F26C22] opacity-5 blur-3xl rounded-full"></div>
-        </div>
-        <Container className="relative z-10">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="text-center md:text-left">
-              <h3 className="text-3xl md:text-4xl font-black mb-4 uppercase tracking-tight">
-                Prêt à lancer <span className="text-[#F26C22]">votre projet</span> ?
-              </h3>
-              <p className="text-gray-400 text-lg max-w-2xl">
-                Transformons ensemble votre vision en réalité concrète. Nos experts sont à votre écoute.
-              </p>
+    <footer className="bg-[#020d1c] text-white pt-24 pb-12 border-t border-white/5 relative overflow-hidden">
+      <div className="absolute inset-0 bg-blueprint opacity-5"></div>
+      <Container>
+        <div className="grid md:grid-cols-4 gap-12 mb-16">
+          <div className="col-span-1 md:col-span-2">
+            <div className="flex font-black text-5xl tracking-tighter italic mb-6">
+              <span className="text-white">JC</span>
+              <span className="text-[#F26C22]">I</span>
+              <span className="text-white">N</span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="primary" onClick={() => navigateTo('contact')} icon={ArrowRight}>
-                Obtenir un devis gratuit
-              </Button>
-              <Button variant="outlineWhite" onClick={() => navigateTo('about')}>
-                Découvrir CCIN
-              </Button>
-            </div>
-          </div>
-        </Container>
-      </div>
-
-      {/* Main Footer */}
-      <footer className="bg-[#020d1c] text-white pt-20 pb-8 relative overflow-hidden">
-        <div className="absolute inset-0 bg-blueprint opacity-5"></div>
-
-        <Container className="relative z-10">
-          {/* Top Section */}
-          <div className="grid md:grid-cols-12 gap-12 mb-16 pb-16 border-b border-white/10">
-            {/* Company Info */}
-            <div className="md:col-span-4">
-              <div className="flex font-black text-5xl tracking-tighter italic mb-6 transform -skew-x-6">
-                <span className="text-white">JC</span>
-                <span className="text-[#F26C22]">I</span>
-                <span className="text-white">N</span>
-              </div>
-              <p className="text-gray-400 leading-relaxed mb-6 text-sm">
-                Leader dans la construction et le contrôle des infrastructures au Bénin. Excellence technique,
-                rigueur opérationnelle et innovation au service de vos projets les plus ambitieux.
-              </p>
-
-              {/* Certifications & Badges */}
-              <div className="mb-6">
-                <p className="text-xs text-[#F26C22] uppercase tracking-widest font-bold mb-3">Certifications</p>
-                <div className="flex flex-wrap gap-3">
-                  {["ISO 9001", "QHSE", "Agrément BTP"].map((cert, i) => (
-                    <div key={i} className="px-3 py-1 bg-white/5 border border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-[#F26C22] hover:border-[#F26C22] transition-all cursor-pointer">
-                      {cert}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Social Media */}
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-3">Suivez-nous</p>
-                <div className="flex gap-3">
-                  {[
-                    { Icon: Facebook, label: "Facebook" },
-                    { Icon: Linkedin, label: "LinkedIn" },
-                    { Icon: Instagram, label: "Instagram" }
-                  ].map((social, i) => (
-                    <a
-                      key={i}
-                      href="#"
-                      aria-label={social.label}
-                      className="w-12 h-12 bg-white/5 border border-white/10 flex items-center justify-center hover:bg-[#F26C22] hover:border-[#F26C22] transition-all group"
-                    >
-                      <social.Icon size={20} className="group-hover:scale-110 transition-transform" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div className="md:col-span-2">
-              <h4 className="text-base font-bold uppercase tracking-widest mb-6 text-[#F26C22] relative inline-block">
-                Navigation
-                <div className="absolute -bottom-2 left-0 w-12 h-1 bg-[#F26C22]"></div>
-              </h4>
-              <ul className="space-y-3 text-sm">
-                {NAV_LINKS.map(link => (
-                  <li key={link.key}>
-                    <button
-                      onClick={() => navigateTo(link.key)}
-                      className="hover:text-[#F26C22] transition-colors flex items-center group"
-                    >
-                      <ChevronRight size={14} className="mr-1 opacity-0 group-hover:opacity-100 transition-opacity text-[#F26C22]" />
-                      <span className="group-hover:translate-x-1 transition-transform">{link.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Services */}
-            <div className="md:col-span-3">
-              <h4 className="text-base font-bold uppercase tracking-widest mb-6 text-[#F26C22] relative inline-block">
-                Nos Services
-                <div className="absolute -bottom-2 left-0 w-12 h-1 bg-[#F26C22]"></div>
-              </h4>
-              <ul className="space-y-3 text-sm">
-                {SERVICES.map((service, i) => (
-                  <li key={i}>
-                    <button
-                      onClick={() => navigateTo('services')}
-                      className="text-gray-400 hover:text-[#F26C22] transition-colors flex items-start group"
-                    >
-                      <service.icon size={14} className="mr-2 mt-0.5 flex-shrink-0" />
-                      <span className="group-hover:translate-x-1 transition-transform">{service.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact & Newsletter */}
-            <div className="md:col-span-3">
-              <h4 className="text-base font-bold uppercase tracking-widest mb-6 text-[#F26C22] relative inline-block">
-                Contact
-                <div className="absolute -bottom-2 left-0 w-12 h-1 bg-[#F26C22]"></div>
-              </h4>
-              <ul className="space-y-4 text-sm mb-8">
-                <li className="flex items-start group">
-                  <MapPin size={16} className="mr-3 text-[#F26C22] mt-1 flex-shrink-0" />
-                  <span className="text-gray-400">Cotonou, Bénin<br />Quartier Haie Vive, Rue 340</span>
-                </li>
-                <li className="flex items-center group">
-                  <Phone size={16} className="mr-3 text-[#F26C22] flex-shrink-0" />
-                  <a href="tel:+22901000000" className="text-gray-400 hover:text-white transition-colors">
-                    +229 01 00 00 00
-                  </a>
-                </li>
-                <li className="flex items-center group">
-                  <Mail size={16} className="mr-3 text-[#F26C22] flex-shrink-0" />
-                  <a href="mailto:contact@ccin-benin.com" className="text-gray-400 hover:text-white transition-colors">
-                    contact@ccin-benin.com
-                  </a>
-                </li>
-              </ul>
-
-              {/* Newsletter */}
-              <div className="bg-white/5 p-4 border border-white/10">
-                <p className="text-xs font-bold uppercase tracking-widest mb-3 text-[#F26C22]">Newsletter</p>
-                <p className="text-xs text-gray-400 mb-4">Restez informé de nos actualités</p>
-                <form onSubmit={(e) => e.preventDefault()} className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="Votre email"
-                    className="flex-1 bg-white/5 border border-white/10 px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#F26C22] transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-[#F26C22] px-4 py-2 text-xs font-bold uppercase hover:bg-[#d95a14] transition-colors"
-                  >
-                    OK
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-sm">
-            <div className="text-gray-500 text-center md:text-left">
-              <p className="mb-2">© {new Date().getFullYear()} <span className="font-bold text-white">CCIN</span> - Construction et Contrôle des Infrastructures Neuves</p>
-              <p className="text-xs">Tous droits réservés. RCCM BJ-COT-01-2025-B12-XXXXX</p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-6 text-xs text-gray-500">
-              <a href="#" className="hover:text-[#F26C22] transition-colors">Mentions Légales</a>
-              <span className="text-gray-700">•</span>
-              <a href="#" className="hover:text-[#F26C22] transition-colors">Politique de Confidentialité</a>
-              <span className="text-gray-700">•</span>
-              <a href="#" className="hover:text-[#F26C22] transition-colors">CGV</a>
-              <span className="text-gray-700">•</span>
-              <a href="#" className="hover:text-[#F26C22] transition-colors">Plan du Site</a>
-            </div>
-          </div>
-
-          {/* Powered By */}
-          <div className="mt-8 pt-6 border-t border-white/5 text-center">
-            <p className="text-xs text-gray-600">
-              Designed with <span className="text-[#F26C22]">♥</span> for excellence
+            <p className="text-gray-400 max-w-md leading-relaxed mb-8">
+              Excellence opérationnelle et rigueur technique. Nous construisons l'avenir avec des fondations solides et une vision durable.
             </p>
+            <div className="flex gap-4">
+              {[Facebook, Linkedin, Instagram].map((Icon, i) => (
+                <a key={i} href="#" className="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-[#F26C22] transition-colors">
+                  <Icon size={20} />
+                </a>
+              ))}
+            </div>
           </div>
-        </Container>
-      </footer>
-    </>
+
+          <div>
+            <h4 className="text-lg font-bold uppercase tracking-widest mb-8 text-[#F26C22]">Navigation</h4>
+            <ul className="space-y-4 text-gray-400">
+              {NAV_LINKS.map(link => (
+                <li key={link.path}>
+                  <Link to={link.path} className="hover:text-white transition-colors flex items-center">
+                    <ChevronRight size={14} className="mr-2 text-[#F26C22]" /> {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-lg font-bold uppercase tracking-widest mb-8 text-[#F26C22]">Contact</h4>
+            <ul className="space-y-4 text-gray-400">
+              <li className="flex items-start">
+                <MapPin size={18} className="mr-3 text-[#F26C22] mt-1" />
+                <span>Cotonou, Bénin<br />Quartier Haie Vive</span>
+              </li>
+              <li className="flex items-center">
+                <Phone size={18} className="mr-3 text-[#F26C22]" />
+                <span>+229 01 00 00 00</span>
+              </li>
+              <li className="flex items-center">
+                <Mail size={18} className="mr-3 text-[#F26C22]" />
+                <span>contact@ccin-benin.com</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+          <p>© {new Date().getFullYear()} CCIN. Tous droits réservés.</p>
+          <div className="flex gap-8 mt-4 md:mt-0">
+            <a href="#" className="hover:text-white">Mentions Légales</a>
+            <a href="#" className="hover:text-white">Politique de Confidentialité</a>
+          </div>
+        </div>
+      </Container>
+    </footer>
   );
 
   return (
     <div className="min-h-screen bg-white font-sans text-[#03142b] selection:bg-[#F26C22] selection:text-white">
       <Header />
       <main>
-        {activeTab === 'home' && <HomePage />}
-        {activeTab === 'about' && <AboutPage />}
-        {activeTab === 'services' && <ServicesPage />}
-        {activeTab === 'projects' && <ProjectsPage />}
-        {activeTab === 'contact' && <ContactPage />}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Routes>
       </main>
       <Footer />
     </div>
