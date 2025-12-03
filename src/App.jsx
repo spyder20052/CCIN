@@ -3,7 +3,7 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import {
   Menu, X, Phone, Mail, MapPin, ChevronRight,
   HardHat, Ruler, Building2, CheckCircle2, ArrowRight,
-  Facebook, Linkedin, Instagram, ArrowUpRight, Filter, Star, Quote
+  Facebook, Linkedin, Instagram, ArrowUpRight, Filter, Star, Quote, Send
 } from 'lucide-react';
 
 // --- UI Components ---
@@ -982,9 +982,37 @@ const ContactPage = () => (
 );
 
 const Footer = () => (
-  <footer className="bg-[#020d1c] text-white pt-24 pb-12 border-t border-white/5 relative overflow-hidden">
+  <footer className="bg-[#020d1c] text-white pt-0 pb-12 border-t border-white/5 relative overflow-hidden">
     <div className="absolute inset-0 bg-blueprint opacity-5"></div>
-    <Container>
+
+    {/* Pre-footer CTA Banner */}
+    <div className="bg-[#F26C22] py-12 relative z-10 transform -skew-y-1 origin-top-left -mt-6 mb-20">
+      <Container className="transform skew-y-1">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="flex items-center gap-6">
+            <div className="p-4 bg-white/20 rounded-full backdrop-blur-sm">
+              <Mail size={32} className="text-white" />
+            </div>
+            <div>
+              <h3 className="text-2xl font-black uppercase">Restez Informé</h3>
+              <p className="text-white/90">Abonnez-vous à notre newsletter pour suivre nos actualités.</p>
+            </div>
+          </div>
+          <div className="flex w-full md:w-auto gap-2">
+            <input
+              type="email"
+              placeholder="Votre email professionnel"
+              className="bg-white text-[#03142b] px-6 py-3 outline-none font-bold placeholder:font-normal placeholder:text-gray-400 w-full md:w-80"
+            />
+            <button className="bg-[#03142b] text-white px-6 py-3 hover:bg-black transition-colors">
+              <Send size={20} />
+            </button>
+          </div>
+        </div>
+      </Container>
+    </div>
+
+    <Container className="relative z-10">
       <div className="grid md:grid-cols-4 gap-12 mb-16">
         <div className="col-span-1 md:col-span-2">
           <div className="flex font-black text-5xl tracking-tighter italic mb-6">
@@ -995,6 +1023,17 @@ const Footer = () => (
           <p className="text-gray-400 max-w-md leading-relaxed mb-8">
             Excellence opérationnelle et rigueur technique. Nous construisons l'avenir avec des fondations solides et une vision durable.
           </p>
+
+          <div className="mb-8">
+            <h5 className="text-xs font-bold uppercase tracking-widest text-[#F26C22] mb-4">Nos Certifications</h5>
+            <div className="flex gap-4 opacity-70 grayscale hover:grayscale-0 transition-all">
+              {/* Certification Placeholders */}
+              <div className="border border-white/20 px-3 py-1 text-xs font-bold">ISO 9001</div>
+              <div className="border border-white/20 px-3 py-1 text-xs font-bold">ISO 14001</div>
+              <div className="border border-white/20 px-3 py-1 text-xs font-bold">OHSAS 18001</div>
+            </div>
+          </div>
+
           <div className="flex gap-4">
             {[Facebook, Linkedin, Instagram].map((Icon, i) => (
               <a key={i} href="#" className="w-10 h-10 bg-white/5 flex items-center justify-center hover:bg-[#F26C22] transition-colors">
@@ -1009,8 +1048,8 @@ const Footer = () => (
           <ul className="space-y-4 text-gray-400">
             {NAV_LINKS.map(link => (
               <li key={link.path}>
-                <Link to={link.path} className="hover:text-white transition-colors flex items-center">
-                  <ChevronRight size={14} className="mr-2 text-[#F26C22]" /> {link.name}
+                <Link to={link.path} className="hover:text-white transition-colors flex items-center group">
+                  <ChevronRight size={14} className="mr-2 text-[#F26C22] group-hover:translate-x-1 transition-transform" /> {link.name}
                 </Link>
               </li>
             ))}
@@ -1021,15 +1060,15 @@ const Footer = () => (
           <h4 className="text-lg font-bold uppercase tracking-widest mb-8 text-[#F26C22]">Contact</h4>
           <ul className="space-y-4 text-gray-400">
             <li className="flex items-start">
-              <MapPin size={18} className="mr-3 text-[#F26C22] mt-1" />
-              <span>Cotonou, Bénin<br />Quartier Haie Vive</span>
+              <MapPin size={18} className="mr-3 text-[#F26C22] mt-1 flex-shrink-0" />
+              <span>Cotonou, Bénin<br />Quartier Haie Vive, Rue 345</span>
             </li>
             <li className="flex items-center">
-              <Phone size={18} className="mr-3 text-[#F26C22]" />
+              <Phone size={18} className="mr-3 text-[#F26C22] flex-shrink-0" />
               <span>+229 01 00 00 00</span>
             </li>
             <li className="flex items-center">
-              <Mail size={18} className="mr-3 text-[#F26C22]" />
+              <Mail size={18} className="mr-3 text-[#F26C22] flex-shrink-0" />
               <span>contact@ccin-benin.com</span>
             </li>
           </ul>
@@ -1039,8 +1078,9 @@ const Footer = () => (
       <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
         <p>© {new Date().getFullYear()} CCIN. Tous droits réservés.</p>
         <div className="flex gap-8 mt-4 md:mt-0">
-          <a href="#" className="hover:text-white">Mentions Légales</a>
-          <a href="#" className="hover:text-white">Politique de Confidentialité</a>
+          <a href="#" className="hover:text-white transition-colors">Mentions Légales</a>
+          <a href="#" className="hover:text-white transition-colors">Politique de Confidentialité</a>
+          <a href="#" className="hover:text-white transition-colors">Plan du Site</a>
         </div>
       </div>
     </Container>
